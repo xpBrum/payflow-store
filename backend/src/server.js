@@ -22,8 +22,18 @@ const checkoutSchema = z.object({
   }),
 });
 
-app.get("/api/health", (_req, res) => {
-  res.json({ status: "ok", service: "payflow-store-api", paymentProvider: paymentProvider.name });
+app.get("/api/health", async (_req, res, next) => {
+  try {
+    await query("SELECT 1");
+    res.json({
+      status: "ok",
+      service: "payflow-store-api",
+      database: "connected",
+      paymentProvider: paymentProvider.name,
+    });
+  } catch (error) {
+    next(error);
+  }
 });
 
 app.get("/api/products", async (_req, res, next) => {
