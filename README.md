@@ -8,7 +8,7 @@ Loja virtual demonstrativa com checkout, API REST e acompanhamento de pedidos e 
 
 - React 18 + Vite
 - Node.js + Express
-- PostgreSQL (Neon ou PostgreSQL local)
+- PostgreSQL 17 no Neon (região São Paulo) ou PostgreSQL local
 - pg, Zod, Helmet e CORS
 - OpenAPI 3.0
 - Node.js Test Runner
@@ -75,7 +75,7 @@ O navegador não define o preço final nem aprova transações. O backend consul
    psql "$DATABASE_URL" -f backend/sql/schema.sql
    ```
 
-   Também é possível abrir `backend/sql/schema.sql` no editor SQL do Neon e executar o conteúdo. O script cria as tabelas e cadastra o produto inicial de demonstração.
+   O projeto Neon `payflow-store` já foi provisionado em São Paulo e o schema inicial foi aplicado no banco `payflow_store`. As tabelas `products`, `orders` e `payments` e o produto demonstrativo foram verificados. Para executar localmente, copie a connection string do Neon para `DATABASE_URL` em `backend/.env`; não a compartilhe nem a publique no GitHub. Se estiver configurando um banco novo, também é possível executar `backend/sql/schema.sql` no editor SQL do Neon.
 
 ## Executar localmente
 
@@ -127,6 +127,14 @@ As variáveis Pagsmile estão reservadas para a futura integração e não são 
 A especificação OpenAPI está em [docs/openapi.yaml](docs/openapi.yaml).
 
 ### Exemplos
+
+Verificar API e conexão com o banco:
+
+```bash
+curl http://localhost:3001/api/health
+```
+
+A resposta deve indicar `"database":"connected"`.
 
 Listar produtos:
 
