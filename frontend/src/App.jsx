@@ -124,10 +124,12 @@ export default function App() {
           </a>
         </div>
 
-        <div className="hero-side" aria-hidden="true">
-          <div className="hero-number">01</div>
-          <div className="hero-side-line" />
-          <span>CONHECIMENTO QUE PROTEGE</span>
+        <div className="hero-visual">
+          <img
+            src="/images/security-workspace.svg"
+            alt="Notebook com painel de proteção digital, checklist e materiais de segurança da informação"
+            fetchPriority="high"
+          />
         </div>
       </section>
 
@@ -155,6 +157,13 @@ export default function App() {
                 </div>
                 <span className="product-tag">MATERIAL DIGITAL</span>
               </div>
+
+              <img
+                className="product-cover"
+                src="/images/security-kit-cover.svg"
+                alt="Capa do Kit de Segurança Corporativa Starter"
+                loading="lazy"
+              />
 
               <div className="product-details">
                 <h3>{product.name}</h3>
