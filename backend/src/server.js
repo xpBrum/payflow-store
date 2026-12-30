@@ -11,7 +11,30 @@ const port = Number(process.env.PORT || 3001);
 const paymentProvider = createPaymentProvider();
 
 app.use(helmet());
-app.use(cors({ origin: process.env.FRONTEND_URL || "http://localhost:5173" }));
+const allowedOrigins = new Set(
+  [
+    process.env.FRONTEND_URL,
+    ...(process.env.NODE_ENV === "production"
+      ? []
+      : [
+          "http://localhost:5173",
+          "http://localhost:5174",
+          "http://localhost:5175",
+        ]),
+  ].filter(Boolean),
+);
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.has(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error("Origem não permitida pelo CORS"));
+    },
+  }),
+);
 app.use(express.json({ limit: "32kb" }));
 
 const checkoutSchema = z.object({
