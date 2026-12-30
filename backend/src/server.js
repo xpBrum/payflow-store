@@ -38,35 +38,30 @@ app.get("/api/products", async (_req, res, next) => {
 });
 
 app.post("/api/orders", async (req, res, next) => {
-  const parsed = checkoutSchema.safeParse(req.body);
-  if (!parsed.success) {
-    return res.status(400).json({ error: "Dados inválidos.", details: parsed.error.flatten() });
-  }
-
-  const clientResult = await (async () => {
-    try {
-      const { productId, customer } = parsed.data;
-      const result = await query(
-        "SELECT id, name, price_cents FROM products WHERE id = $1 AND active = TRUE",
-        [productId],
-      );
-      const product = result.rows[0];
-      if (!product) return { missing: true };
-
-      const orderResult = await query(
-        `INSERT INTO orders (product_id, customer_name, customer_email, amount_cents, status)
-         VALUES ($1, $2, $3, $4, 'pending')
-         RETURNING id, amount_cents AS "amountCents", status, created_at AS "createdAt"`,
-        [product.id, customer.name, customer.email, product.price_cents],
-      );
-      return { order: orderResult.rows[0] };
-    } catch (error) {
-      throw error;
+  try {
+    const parsed = checkoutSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ error: "Dados inválidos.", details: parsed.error.flatten() });
     }
-  })();
 
-  if (clientResult.missing) return res.status(404).json({ error: "Produto não encontrado." });
-  res.status(201).json({ data: clientResult.order });
+    const { productId, customer } = parsed.data;
+    const result = await query(
+      "SELECT id, price_cents FROM products WHERE id = $1 AND active = TRUE",
+      [productId],
+    );
+    const product = result.rows[0];
+    if (!product) return res.status(404).json({ error: "Produto não encontrado." });
+
+    const orderResult = await query(
+      `INSERT INTO orders (product_id, customer_name, customer_email, amount_cents, status)
+       VALUES ($1, $2, $3, $4, 'pending')
+       RETURNING id, amount_cents AS "amountCents", status, created_at AS "createdAt"`,
+      [product.id, customer.name, customer.email, product.price_cents],
+    );
+    return res.status(201).json({ data: orderResult.rows[0] });
+  } catch (error) {
+    return next(error);
+  }
 });
 
 app.post("/api/orders/:id/payment", async (req, res, next) => {
