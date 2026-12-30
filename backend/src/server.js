@@ -86,7 +86,10 @@ app.post("/api/orders/:id/payment", async (req, res, next) => {
       return res.status(409).json({ error: "O pedido não está disponível para pagamento." });
     }
 
-    const payment = await paymentProvider.createPayment(order);
+    const payment = await paymentProvider.createPayment({
+      orderId: order.id,
+      amountCents: order.amountCents,
+    });
     const saved = await query(
       `INSERT INTO payments (order_id, provider, provider_reference, amount_cents, status)
        VALUES ($1, $2, $3, $4, $5)
